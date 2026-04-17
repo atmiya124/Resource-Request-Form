@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OP/OS Resourcing Request</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       hsl(210,40%,98%);
+      --fg:       hsl(222,47%,11%);
+      --card:     hsl(0,0%,100%);
+      --border:   hsl(214,32%,91%);
+      --muted:    hsl(210,40%,96%);
+      --muted-fg: hsl(215,16%,47%);
+      --primary:  hsl(222,47%,11%);
+      --primary-fg: hsl(210,40%,98%);
+      --destructive: hsl(0,84%,60%);
+      --destructive-fg: hsl(210,40%,98%);
+      --radius:   0.5rem;
+      --font: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,.95);
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-icon svg { width: 16px; height: 16px; }
+    .brand-name { font-size: 13px; font-weight: 700; letter-spacing: -.01em; }
+    .brand-sub  { font-size: 11px; font-weight: 500; color: var(--muted-fg); }
+    .header-label {
+      font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .18em;
+      color: var(--muted-fg);
+    }
+
+    /* ── Page hero ── */
+    .hero {
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+    .hero-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 20px;
+      /* display: grid; */
+      gap: 24px;
+    }
+    @media(min-width:1024px){
+      .hero-inner { grid-template-columns: 1fr 360px; align-items: end; }
+    }
+    .hero-eyebrow {
+      font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .22em;
+      color: var(--muted-fg);
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-size: clamp(28px,5vw,44px);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1.1;
+      max-width: 700px;
+      margin-bottom: 16px;
+    }
+    .hero-desc {
+      font-size: 14px;
+      color: var(--muted-fg);
+      max-width: 100%;
+    }
+    .signals { display: grid; gap: 12px; }
+    .signal {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 16px;
+    }
+    .signal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .signal-icon { color: var(--primary); }
+    .signal-icon svg { width: 14px; height: 14px; }
+    .signal-title { font-size: 13px; font-weight: 600; }
+    .signal-body  { font-size: 12px; color: var(--muted-fg); }
+
+    /* ── Main layout ── */
+    .page-body {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+    .form-grid {
+      display: grid;
+      gap: 24px;
+      align-items: start;
+    }
+    @media(min-width:1280px){
+      .form-grid { grid-template-columns: 1fr 330px; }
+    }
+
+    /* ── Success banner ── */
+    .success-banner {
+      display: none;
+      margin-bottom: 24px;
+      border: 1px solid #6ee7b7;
+      background: #ecfdf5;
+      color: #064e3b;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .success-banner.visible { display: block; }
+    .success-top {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media(min-width:640px){
+      .success-top { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+    }
+    .success-text-row { display: flex; gap: 12px; }
+    .success-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .success-msg   { font-size: 13px; }
+
+    /* ── Section card ── */
+    .section-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    }
+    .section-eyebrow {
+      font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .2em;
+      color: var(--muted-fg);
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: 20px; font-weight: 700;
+      letter-spacing: -.01em;
+      margin-bottom: 8px;
+    }
+    .section-desc {
+      font-size: 13px;
+      color: var(--muted-fg);
+      max-width: 640px;
+      margin-bottom: 24px;
+    }
+    .fields-stack { display: flex; flex-direction: column; gap: 20px; }
+    .fields-grid-2 { display: grid; gap: 20px; }
+    @media(min-width:768px){ .fields-grid-2 { grid-template-columns: 1fr 1fr; } }
+    .fields-grid-3 { display: grid; gap: 12px; }
+    @media(min-width:768px){ .fields-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    /* ── Form controls ── */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-size: 13px; font-weight: 600;
+    }
+    .field-label .required { color: var(--destructive); margin-left: 2px; }
+    .field-desc  { font-size: 12px; color: var(--muted-fg); }
+    .field-error { font-size: 12px; color: var(--destructive); display: none; }
+    .field-error.visible { display: block; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      color: var(--fg);
+      font-family: var(--font);
+      font-size: 13px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(34,47,100,.1);
+    }
+    input.invalid, select.invalid, textarea.invalid {
+      border-color: var(--destructive);
+    }
+    textarea { min-height: 112px; resize: vertical; }
+    select { cursor: pointer; appearance: auto; }
+
+    /* ── Checkbox row ── */
+    .bool-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      padding: 16px;
+    }
+    .bool-row label { font-size: 13px; font-weight: 600; cursor: pointer; }
+    .bool-row input[type="checkbox"] {
+      width: 18px; height: 18px;
+      border-radius: 4px;
+      cursor: pointer;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* ── Billing method cards ── */
+    .billing-box {
+      display: none;
+      border: 1px solid rgba(34,47,100,.2);
+      background: rgba(34,47,100,.05);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 4px;
+    }
+    .billing-box.visible { display: block; }
+    .billing-box-label { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+    .billing-cards { display: grid; gap: 12px; }
+    @media(min-width:640px)  { .billing-cards { grid-template-columns: 1fr 1fr; } }
+    @media(min-width:1024px) { .billing-cards { grid-template-columns: repeat(4, 1fr); } }
+    .billing-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--card);
+      cursor: pointer;
+      transition: border-color .15s, background .15s, color .15s;
+      font-family: var(--font);
+    }
+    .billing-card:hover { border-color: rgba(34,47,100,.4); }
+    .billing-card.selected {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--primary-fg);
+      box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    }
+    .billing-error { font-size: 12px; color: var(--destructive); display: none; margin-top: 8px; }
+    .billing-error.visible { display: block; }
+
+    /* ── Review groups ── */
+    .review-group {
+      border-radius: 16px;
+      border: 1px solid transparent;
+      padding: 16px;
+    }
+    .review-group.editorial    { border-color: #bae6fd; background: #f0f9ff; color: #0c4a6e; }
+    .review-group.qa           { border-color: #fde68a; background: #fffbeb; color: #451a03; }
+    .review-group.translation  { border-color: #ddd6fe; background: #f5f3ff; color: #2e1065; }
+    .review-group-title {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .18em;
+      opacity: .8; margin-bottom: 12px;
+    }
+    .review-options { display: grid; gap: 10px; }
+    @media(min-width:768px)  { .review-options { grid-template-columns: 1fr 1fr; } }
+    @media(min-width:1280px) { .review-options { grid-template-columns: repeat(3, 1fr); } }
+    .review-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(0,0,0,.12);
+      border-radius: 12px;
+      background: rgba(255,255,255,.7);
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .1s, box-shadow .1s;
+    }
+    .review-option:hover { background: rgba(255,255,255,.9); }
+    .review-option.checked { box-shadow: 0 0 0 2px currentColor; }
+    .review-option input[type="checkbox"] {
+      width: 16px; height: 16px;
+      flex-shrink: 0;
+      accent-color: currentColor;
+      cursor: pointer;
+    }
+    .review-error { font-size: 12px; color: var(--destructive); display: none; margin-top: 8px; }
+    .review-error.visible { display: block; }
+
+    /* ── Complexity cards ── */
+    .complexity-cards { display: grid; gap: 12px; }
+    @media(min-width:768px){ .complexity-cards { grid-template-columns: repeat(3, 1fr); } }
+    .complexity-card {
+      border: 1px solid transparent;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .1s, box-shadow .1s;
+      font-family: var(--font);
+    }
+    .complexity-card:hover { transform: scale(1.01); }
+    .complexity-card.low    { border-color: #a7f3d0; background: #ecfdf5; color: #064e3b; }
+    .complexity-card.medium { border-color: #fde68a; background: #fffbeb; color: #451a03; }
+    .complexity-card.high   { border-color: #fecaca; background: #fff1f2; color: #881337; }
+    .complexity-card.selected { box-shadow: 0 0 0 2px currentColor; }
+    .complexity-card-label  { font-size: 16px; font-weight: 700; display: block; }
+    .complexity-card-helper { font-size: 12px; opacity: .8; display: block; margin-top: 8px; }
+
+    /* ── Deadline box ── */
+    .deadline-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--bg);
+      padding: 16px;
+    }
+    .deadline-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .deadline-icon { color: var(--primary); margin-top: 2px; }
+    .deadline-icon svg { width: 18px; height: 18px; }
+    .deadline-title { font-size: 14px; font-weight: 700; }
+    .deadline-sub   { font-size: 12px; color: var(--muted-fg); margin-top: 2px; }
+
+    /* ── Drop-dead box ── */
+    .dropdeadbox {
+      display: none;
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      color: #451a03;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .dropdeadbox.visible { display: block; }
+    .dropdeadbox .dd-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .dropdeadbox .dd-sub   { font-size: 12px; opacity: .8; margin-bottom: 16px; }
+    .dropdeadbox input { background: #fef9c3; color: inherit; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+      height: fit-content;
+    }
+    @media(min-width:1280px){ .sidebar { position: sticky; top: 80px; } }
+    .sidebar-eyebrow {
+      font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .2em;
+      color: var(--muted-fg);
+      margin-bottom: 8px;
+    }
+    .sidebar-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+    .checklist { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .checklist-item { display: flex; gap: 10px; font-size: 13px; color: var(--muted-fg); }
+    .checklist-item svg { width: 14px; height: 14px; color: var(--primary); flex-shrink: 0; margin-top: 2px; }
+
+    /* ── Error alert ── */
+    .form-error-alert {
+      display: none;
+      gap: 10px;
+      border: 1px solid rgba(220,38,38,.3);
+      background: rgba(220,38,38,.1);
+      color: var(--destructive);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      align-items: flex-start;
+    }
+    .form-error-alert.visible { display: flex; }
+    .form-error-alert svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px; }
+
+    /* ── Submit button ── */
+    .btn-submit {
+      display: block;
+      width: 100%;
+      padding: 10px 20px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .btn-submit:hover   { opacity: .88; }
+    .btn-submit:disabled { opacity: .55; cursor: not-allowed; }
+
+    /* ── Outline button ── */
+    .btn-outline {
+      padding: 8px 16px;
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color .15s;
+      white-space: nowrap;
+    }
+    .btn-outline:hover { border-color: var(--primary); }
+
+    /* ── Sections stack spacing ── */
+    .sections-stack { display: flex; flex-direction: column; gap: 24px; }
+
+    /* ── SVG icons ─ inline via data attributes ── */
+    @media(max-width:639px){ .header-label { display: none; } }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────── -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/>
+          <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+          <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>
+          <path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">OP/OS</div>
+        <div class="brand-sub">Resourcing Request</div>
+      </div>
+    </div>
+    <!-- <span class="header-label">One-page intake form</span> -->
+  </div>
+</header>
+
+<!-- ── Hero ────────────────────────────────── -->
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="hero-eyebrow">OP/OS resourcing</p>
+      <h1 class="hero-title">OP/OS Resourcing Request</h1>
+      <p class="hero-desc">Our Quality leadership team is available 9:00 AM – 5:00 PM CST / 7:00 AM – 3:00 PM PST. We also offer additional Editorial project intake support until 8:00 PM CST / 6:00 PM PST, providing assistance while balancing other work and duties in addition to intaking requests.</p>
+      <p class="hero-desc">While we can leverage our team coast-to-coast, requests must be submitted no later than 7:00 PM CST / 5:00 PM PST. Requests submitted after this time will be picked up and reviewed the following business day, starting at 9:00 AM CST / 7:00 AM PST.</p>
+      <p class="hero-desc">Any questions or feedback can be directed to <a href="mailto:op-qualityresourcing@oneomnicom.com">op-qualityresourcing@oneomnicom.com</a></p>
+    </div>
+    <div class="signals" style="display: none;">
+      <div class="signal">
+        <div class="signal-head">
+          <span class="signal-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect width="6" height="4" x="9" y="3" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+          </span>
+          <span class="signal-title">Fast scoping</span>
+        </div>
+        <p class="signal-body">Color-coded review types reduce scanning time.</p>
+      </div>
+      <div class="signal">
+        <div class="signal-head">
+          <span class="signal-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+          <span class="signal-title">Clear timing</span>
+        </div>
+        <p class="signal-body">Date and time are separated for fewer mistakes.</p>
+      </div>
+      <div class="signal">
+        <div class="signal-head">
+          <span class="signal-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>
+          </span>
+          <span class="signal-title">Daily ready</span>
+        </div>
+        <p class="signal-body">Conditional fields appear only when needed.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Page body ────────────────────────────── -->
+<div class="page-body">
+
+  <!-- Success banner -->
+  <div class="success-banner" id="successBanner">
+    <div class="success-top">
+      <div class="success-text-row">
+        <svg style="margin-top:2px;flex-shrink:0;width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+        <div>
+          <div class="success-title">Request submitted</div>
+          <div class="success-msg" id="successMsg">Your request was saved successfully.</div>
+        </div>
+      </div>
+      <button class="btn-outline" id="btnStartAnother" onclick="startAnother()">Start another</button>
+    </div>
+  </div>
+
+  <div class="form-grid">
+    <!-- ── Main form ────────────────────────── -->
+    <div class="sections-stack">
+      <form id="resourceForm" novalidate onsubmit="handleSubmit(event)">
+
+        <!-- Section 1 -->
+        <div class="section-card">
+          <p class="section-eyebrow">Section 1</p>
+          <h2 class="section-title">Requester and project basics</h2>
+          <p class="section-desc">The minimum information needed to identify who owns the request and where it belongs.</p>
+          <div class="fields-stack">
+            <div class="fields-grid-2">
+              <div class="field">
+                <label class="field-label" for="requestorEmail">Resource Requestor Email <span class="required">*</span></label>
+                <input type="email" id="requestorEmail" name="requestorEmail" placeholder="name@agency.com" />
+                <span class="field-desc">Typically the email of the person submitting this form.</span>
+                <span class="field-error" id="err-requestorEmail">Enter a valid requester email.</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="agency">Agency <span class="required">*</span></label>
+                <input type="text" id="agency" name="agency" placeholder="OP Toronto (456)" />
+                <span class="field-desc">Include agency name and location.</span>
+                <span class="field-error" id="err-agency">Include agency name and location.</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="client">Client</label>
+                <select id="client" name="client">
+                  <option value="__not_listed">Not listed / add in callouts</option>
+                  <option value="Acme Consumer Health">BMO</option>
+                  <option value="Global Beverage Co.">Air Canada</option>
+                  <option value="Northstar Pharma">Turbo Tax</option>
+                </select>
+                <span class="field-desc">If not listed, add the client name in Additional Project Callouts.</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="officeHub">Office/Hub</label>
+                <input type="text" id="officeHub" name="officeHub" placeholder="Canada (Toronto)" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="projectTitle">Project Title/Name <span class="required">*</span></label>
+                <input type="text" id="projectTitle" name="projectTitle" placeholder="Q2 Launch Email QA" />
+                <span class="field-error" id="err-projectTitle">Project title is required.</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="jobNumber">Job Number/Code</label>
+                <input type="text" id="jobNumber" name="jobNumber" placeholder="OMPS-P00055555" />
+                <span class="field-desc">Use the full code, including OMPS codes when possible.</span>
+              </div>
+            </div>
+
+            <div class="fields-grid-2">
+              <div class="bool-row">
+                <label for="underRetainer">Is this project under a retainer?</label>
+                <input type="checkbox" id="underRetainer" name="underRetainer" />
+              </div>
+              <div class="bool-row">
+                <label for="billable">Is this project billable?</label>
+                <input type="checkbox" id="billable" name="billable" onchange="toggleBilling()" />
+              </div>
+            </div>
+
+            <!-- Billing method (conditional) -->
+            <div class="billing-box" id="billingBox">
+              <div class="billing-box-label">How is this work billed? <span class="required">*</span></div>
+              <div class="billing-cards">
+                <button type="button" class="billing-card" data-value="actual"             onclick="selectBilling(this)">Actual</button>
+                <button type="button" class="billing-card" data-value="estimate"           onclick="selectBilling(this)">Estimate</button>
+                <button type="button" class="billing-card" data-value="retainer-new"       onclick="selectBilling(this)">Retainer (New)</button>
+                <button type="button" class="billing-card" data-value="retainer-existing"  onclick="selectBilling(this)">Retainer (Existing)</button>
+              </div>
+              <div class="billing-error" id="err-billingMethod">Select how this work is billed.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2 -->
+        <div class="section-card" style="margin-top:24px">
+          <p class="section-eyebrow">Section 2</p>
+          <h2 class="section-title">Review and scope</h2>
+          <p class="section-desc">Twelve clear options grouped by workstream color so frequent users can find the right request quickly.</p>
+          <div class="fields-stack">
+            <div class="field">
+              <span class="field-label">Review and scope options <span class="required">*</span></span>
+              <span class="field-desc" style="margin-bottom:12px">Select all that apply.</span>
+
+              <!-- Editorial -->
+              <div class="review-group editorial" style="margin-bottom:12px">
+                <p class="review-group-title">Editorial</p>
+                <div class="review-options">
+                  <label class="review-option"><input type="checkbox" name="reviewTypes" value="ed-comparison-proofread" onchange="syncReviewOption(this)" />Ed: Comparison Proofread</label>
+                  <label class="review-option"><input type="checkbox" name="reviewTypes" value="ed-copyediting"          onchange="syncReviewOption(this)" />Ed: Copyediting</label>
+                  <label class="review-option"><input type="checkbox" name="reviewTypes" value="ed-straight-proofread"   onchange="syncReviewOption(this)" />Ed: Straight Proofread</label>
+                </div>
+              </div>
+
+              <!-- QA -->
+              <div class="review-group qa" style="margin-bottom:12px">
+                <p class="review-group-title">QA Review</p>
+                <div class="review-options">
+                  <label class="review-option"><input type="checkbox" name="reviewTypes" value="qa-functional-full-review" onchange="syncReviewOption(this)" />QA Functional: Full Review</label>
+                  <label class="review-option"><input type="checkbox" name="reviewTypes" value="qa-visual-full-review"     onchange="syncReviewOption(this)" />QA Visual: Full Review</label>
+                </div>
+              </div>
+
+              <!-- Translation -->
+              <div class="review-group translation">
+                <p class="review-group-title">Translation and adaptation</p>
+                <div class="review-options">
+                  <label class="review-option"><input type="checkbox" name="reviewTypes" value="trans-adaptation-formal"       onchange="syncReviewOption(this)" />Trans: Adaptation (Formal)</label>
+                  <label class="review-option"><input type="checkbox" name="reviewTypes" value="trans-adaptation-informal"     onchange="syncReviewOption(this)" />Trans: Adaptation (Informal)</label>
+                  <label class="review-option"><input type="checkbox" name="reviewTypes" value="trans-back-translation"        onchange="syncReviewOption(this)" />Trans: Back Translation</label>
+                  <label class="review-option"><input type="checkbox" name="reviewTypes" value="trans-transcreation-formal"    onchange="syncReviewOption(this)" />Trans: Transcreation (Formal)</label>
+                  <label class="review-option"><input type="checkbox" name="reviewTypes" value="trans-transcreation-informal"  onchange="syncReviewOption(this)" />Trans: Transcreation (Informal)</label>
+                  <label class="review-option"><input type="checkbox" name="reviewTypes" value="trans-translation-formal"      onchange="syncReviewOption(this)" />Trans: Translation (Formal)</label>
+                  <label class="review-option"><input type="checkbox" name="reviewTypes" value="trans-translation-informal"    onchange="syncReviewOption(this)" />Trans: Translation (Informal)</label>
+                </div>
+              </div>
+              <div class="review-error" id="err-reviewTypes">Select at least one review and scope option.</div>
+            </div>
+
+            <!-- Complexity -->
+            <div class="field">
+              <span class="field-label">Content Density/Complexity <span class="required">*</span></span>
+              <div class="complexity-cards" style="margin-top:8px">
+                <button type="button" class="complexity-card low selected" data-value="low" onclick="selectComplexity(this)">
+                  <span class="complexity-card-label">Low</span>
+                  <span class="complexity-card-helper">Simple copy, light references, straightforward QA.</span>
+                </button>
+                <button type="button" class="complexity-card medium" data-value="medium" onclick="selectComplexity(this)">
+                  <span class="complexity-card-label">Medium</span>
+                  <span class="complexity-card-helper">Moderate density, multiple assets, some context needed.</span>
+                </button>
+                <button type="button" class="complexity-card high" data-value="high" onclick="selectComplexity(this)">
+                  <span class="complexity-card-label">High</span>
+                  <span class="complexity-card-helper">Heavy content, claims, references, legal, or complex flows.</span>
+                </button>
+              </div>
+              <span class="field-desc" style="margin-top:8px">If complexity differs by deliverable, explain it in Additional Project Callouts.</span>
+            </div>
+
+            <!-- Deliverables -->
+            <div class="field">
+              <label class="field-label" for="deliverables">Deliverable(s) to be reviewed <span class="required">*</span></label>
+              <textarea id="deliverables" name="deliverables" placeholder="Paste hosted review-ready links or describe scope, e.g., 2 12-page decks or 4 emails."></textarea>
+              <span class="field-desc">Host review-ready deliverables online and paste links here when available.</span>
+              <span class="field-error" id="err-deliverables">Add links or describe the scope.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3 -->
+        <div class="section-card" style="margin-top:24px">
+          <p class="section-eyebrow">Section 3</p>
+          <h2 class="section-title">Timing and deadline</h2>
+          <p class="section-desc">Separated date and time fields make deadline entry faster and cleaner for daily use.</p>
+          <div class="fields-stack">
+
+            <div class="deadline-box">
+              <div class="deadline-head">
+                <span class="deadline-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>
+                </span>
+                <div>
+                  <div class="deadline-title">Deadline <span class="required">*</span></div>
+                  <div class="deadline-sub">Select the requested review deadline date and time.</div>
+                </div>
+              </div>
+              <div class="fields-grid-2">
+                <div class="field">
+                  <label class="field-label" for="deadlineDate">Deadline date</label>
+                  <input type="date" id="deadlineDate" name="deadlineDate" />
+                  <span class="field-error" id="err-deadlineDate">Select the deadline date.</span>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="deadlineTime">Deadline time</label>
+                  <input type="time" id="deadlineTime" name="deadlineTime" />
+                  <span class="field-error" id="err-deadlineTime">Select the deadline time.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bool-row">
+              <label for="deadlineFlexible">Is the deadline flexible?</label>
+              <input type="checkbox" id="deadlineFlexible" name="deadlineFlexible" onchange="toggleDropDead()" />
+            </div>
+
+            <!-- Drop-dead (conditional) -->
+            <div class="dropdeadbox" id="dropDeadBox">
+              <div class="dd-title">What is the drop-dead deadline for review?</div>
+              <div class="dd-sub">If the requested deadline can move, add the true final date and time.</div>
+              <div class="fields-grid-2">
+                <div class="field">
+                  <label class="field-label" for="dropDeadDate">Drop-dead date</label>
+                  <input type="date" id="dropDeadDate" name="dropDeadDate" />
+                  <span class="field-error" id="err-dropDeadDate">Select the drop-dead date.</span>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="dropDeadTime">Drop-dead time</label>
+                  <input type="time" id="dropDeadTime" name="dropDeadTime" />
+                  <span class="field-error" id="err-dropDeadTime">Select the drop-dead time.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="fields-grid-2">
+              <div class="bool-row">
+                <label for="checkChanges">Will we need to check changes after the first pass?</label>
+                <input type="checkbox" id="checkChanges" name="checkChanges" />
+              </div>
+              <div class="bool-row">
+                <label for="readyForReview">Ready for review?</label>
+                <input type="checkbox" id="readyForReview" name="readyForReview" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4 -->
+        <div class="section-card" style="margin-top:24px">
+          <p class="section-eyebrow">Section 4</p>
+          <h2 class="section-title">Reviewer guidance</h2>
+          <p class="section-desc">Add requirements, restrictions, and details that can impact review timing.</p>
+          <div class="fields-stack">
+            <div class="field">
+              <label class="field-label" for="clientContentRequirements">Client Content Requirements for Review</label>
+              <textarea id="clientContentRequirements" name="clientContentRequirements"
+                placeholder="Reference materials, style guides, functional documentation, brief details, AP/Chicago/AMA requirements."></textarea>
+            </div>
+            <div class="field">
+              <label class="field-label" for="projectRestrictions">Project Restrictions</label>
+              <textarea id="projectRestrictions" name="projectRestrictions"
+                placeholder="No offshore resources, client conflicts, restricted reviewer pools. Leave blank if none."></textarea>
+            </div>
+            <div class="field">
+              <label class="field-label" for="additionalProjectCallouts">Additional Project Callouts</label>
+              <textarea id="additionalProjectCallouts" name="additionalProjectCallouts"
+                placeholder="Client asks, reviewer watchouts, special testing notes, timing impacts, or unlisted client name."></textarea>
+            </div>
+          </div>
+        </div>
+
+      </form><!-- /form -->
+    </div><!-- /sections-stack -->
+
+    <!-- ── Sidebar ──────────────────────────── -->
+    <aside class="sidebar">
+      <p class="sidebar-eyebrow">Daily submit check</p>
+      <h2 class="sidebar-title">Before you submit</h2>
+      <div class="checklist">
+        <div class="checklist-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+          <span>Review scope is selected from the colored groups.</span>
+        </div>
+        <div class="checklist-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+          <span>Deadline date and time are entered separately.</span>
+        </div>
+        <div class="checklist-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+          <span>Billing method appears only when billable is selected.</span>
+        </div>
+        <div class="checklist-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+          <span>Drop-dead date appears only when the deadline is flexible.</span>
+        </div>
+      </div>
+
+      <div class="form-error-alert" id="formErrorAlert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Some required details are missing.</span>
+      </div>
+
+      <button type="submit" form="resourceForm" class="btn-submit" id="btnSubmit">Submit request</button>
+    </aside>
+
+  </div><!-- /form-grid -->
+</div><!-- /page-body -->
+
+<script>
+  /* ── State ── */
+  let billingMethod = '';
+  let contentComplexity = 'low';
+
+  /* ── Conditional: billing ── */
+  function toggleBilling() {
+    const show = document.getElementById('billable').checked;
+    document.getElementById('billingBox').classList.toggle('visible', show);
+    if (!show) {
+      billingMethod = '';
+      document.querySelectorAll('.billing-card').forEach(c => c.classList.remove('selected'));
+    }
+  }
+
+  function selectBilling(btn) {
+    document.querySelectorAll('.billing-card').forEach(c => c.classList.remove('selected'));
+    btn.classList.add('selected');
+    billingMethod = btn.dataset.value;
+    document.getElementById('err-billingMethod').classList.remove('visible');
+  }
+
+  /* ── Conditional: drop-dead deadline ── */
+  function toggleDropDead() {
+    const show = document.getElementById('deadlineFlexible').checked;
+    document.getElementById('dropDeadBox').classList.toggle('visible', show);
+  }
+
+  /* ── Review option toggle (highlight ring) ── */
+  function syncReviewOption(cb) {
+    cb.closest('.review-option').classList.toggle('checked', cb.checked);
+    if (cb.checked) document.getElementById('err-reviewTypes').classList.remove('visible');
+  }
+
+  /* ── Complexity cards ── */
+  function selectComplexity(btn) {
+    document.querySelectorAll('.complexity-card').forEach(c => c.classList.remove('selected'));
+    btn.classList.add('selected');
+    contentComplexity = btn.dataset.value;
+  }
+
+  /* ── Validation ── */
+  function validate() {
+    let valid = true;
+
+    function requireText(id, errId, minLen = 1) {
+      const el = document.getElementById(id);
+      const ok = el.value.trim().length >= minLen;
+      el.classList.toggle('invalid', !ok);
+      document.getElementById(errId).classList.toggle('visible', !ok);
+      if (!ok) valid = false;
+    }
+
+    function requireEmail(id, errId) {
+      const el = document.getElementById(id);
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
+      el.classList.toggle('invalid', !ok);
+      document.getElementById(errId).classList.toggle('visible', !ok);
+      if (!ok) valid = false;
+    }
+
+    requireEmail('requestorEmail', 'err-requestorEmail');
+    requireText('agency', 'err-agency', 2);
+    requireText('projectTitle', 'err-projectTitle', 2);
+
+    // Billing method (only when billable checked)
+    if (document.getElementById('billable').checked && !billingMethod) {
+      document.getElementById('err-billingMethod').classList.add('visible');
+      valid = false;
+    }
+
+    // Review types
+    const anyReview = document.querySelectorAll('input[name="reviewTypes"]:checked').length > 0;
+    document.getElementById('err-reviewTypes').classList.toggle('visible', !anyReview);
+    if (!anyReview) valid = false;
+
+    // Deliverables
+    requireText('deliverables', 'err-deliverables', 2);
+
+    // Deadline date & time
+    requireText('deadlineDate', 'err-deadlineDate');
+    requireText('deadlineTime', 'err-deadlineTime');
+
+    // Drop-dead (conditional)
+    if (document.getElementById('deadlineFlexible').checked) {
+      requireText('dropDeadDate', 'err-dropDeadDate');
+      requireText('dropDeadTime', 'err-dropDeadTime');
+    }
+
+    document.getElementById('formErrorAlert').classList.toggle('visible', !valid);
+    return valid;
+  }
+
+  /* ── Submit ── */
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!validate()) return;
+
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    // Collect form data
+    const fd = new FormData(document.getElementById('resourceForm'));
+    const reviewTypes = [...document.querySelectorAll('input[name="reviewTypes"]:checked')].map(c => c.value);
+    const client = fd.get('client') === '__not_listed' ? '' : fd.get('client');
+    const deadlineFlexible = document.getElementById('deadlineFlexible').checked;
+    const dropDeadDeadline = deadlineFlexible
+      ? `${fd.get('dropDeadDate')} ${fd.get('dropDeadTime')}`.trim()
+      : `${fd.get('deadlineDate')} ${fd.get('deadlineTime')}`.trim();
+
+    const payload = {
+      requestorEmail:              fd.get('requestorEmail'),
+      agency:                      fd.get('agency'),
+      client,
+      officeHub:                   fd.get('officeHub'),
+      projectTitle:                fd.get('projectTitle'),
+      jobNumber:                   fd.get('jobNumber'),
+      underRetainer:               document.getElementById('underRetainer').checked,
+      billable:                    document.getElementById('billable').checked,
+      billingMethod:               document.getElementById('billable').checked ? billingMethod : null,
+      reviewTypes,
+      contentComplexity,
+      deliverables:                fd.get('deliverables'),
+      deadlineDate:                fd.get('deadlineDate'),
+      deadlineTime:                fd.get('deadlineTime'),
+      deadlineFlexible,
+      dropDeadDate:                fd.get('dropDeadDate') || null,
+      dropDeadTime:                fd.get('dropDeadTime') || null,
+      dropDeadDeadline,
+      checkChanges:                document.getElementById('checkChanges').checked,
+      readyForReview:              document.getElementById('readyForReview').checked,
+      clientContentRequirements:   fd.get('clientContentRequirements'),
+      projectRestrictions:         fd.get('projectRestrictions'),
+      additionalProjectCallouts:   fd.get('additionalProjectCallouts'),
+    };
+
+    // Try to POST to API; gracefully degrade if unavailable
+    fetch('/api/resource-requests', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    .then(async res => {
+      if (!res.ok) throw new Error('Server error');
+      const data = await res.json();
+      showSuccess(data.id, payload.projectTitle);
+    })
+    .catch(() => {
+      // Offline / no API — still show confirmation to the user
+      showSuccess(null, payload.projectTitle);
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = 'Submit request';
+    });
+  }
+
+  function showSuccess(id, title) {
+    const msg = id
+      ? `Request #${id} for ${title} was saved.`
+      : `Request for "${title}" was recorded. (No server connection — save your data separately.)`;
+    document.getElementById('successMsg').textContent = msg;
+    document.getElementById('successBanner').classList.add('visible');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('formErrorAlert').classList.remove('visible');
+  }
+
+  function startAnother() {
+    document.getElementById('successBanner').classList.remove('visible');
+    document.getElementById('resourceForm').reset();
+    // Reset custom state
+    billingMethod = '';
+    contentComplexity = 'low';
+    document.getElementById('billingBox').classList.remove('visible');
+    document.getElementById('dropDeadBox').classList.remove('visible');
+    document.querySelectorAll('.billing-card').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.complexity-card').forEach(c => c.classList.remove('selected'));
+    document.querySelector('.complexity-card.low').classList.add('selected');
+    document.querySelectorAll('.review-option').forEach(c => c.classList.remove('checked'));
+    document.querySelectorAll('.field-error, .billing-error, .review-error').forEach(e => e.classList.remove('visible'));
+    document.querySelectorAll('input.invalid, select.invalid, textarea.invalid').forEach(e => e.classList.remove('invalid'));
+    document.getElementById('formErrorAlert').classList.remove('visible');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
